@@ -140,7 +140,7 @@ html.theme--dim [data-bb='card'] {
 /* Below this width Bluesky switches to its narrow icon rail. */
 @media (min-width: 1301px) {
   [data-bb='leftnav']:has([data-bb='compose'] > div[dir]) {
-    width: 280px !important;
+    width: 310px !important;
     padding-left: 13px !important;
     padding-right: 34px !important;
   }
@@ -264,4 +264,18 @@ html.theme--dim [data-bb='search'] > input + div {
 
 [data-bb='search'] > input:focus + div {
   border-color: #1d9bf0 !important;
+}
+
+/* ---------- account switcher text ---------- */
+
+[data-bb='account'] button div[dir] {
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+
+/* Display name, above the handle. */
+[data-bb='account'] button div[dir]:first-child {
+  font-size: 17px !important;
+  line-height: 22px !important;
+  font-weight: 700 !important;
 }
