@@ -15,14 +15,14 @@ import {useCurrentAccountProfile} from '#/state/queries/useCurrentAccountProfile
 import {MAX_GALLERY_IMAGES} from '#/view/com/composer/state/composer'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, useTheme, web} from '#/alf'
-import {Button} from '#/components/Button'
+import {Button, ButtonText} from '#/components/Button'
 import {useSheetWrapper} from '#/components/Dialog/sheet-wrapper'
 import {Camera_Stroke2_Corner0_Rounded as CameraIcon} from '#/components/icons/Camera'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import {SubtleHover} from '#/components/SubtleHover'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 
 export function ComposerPrompt() {
   const t = useTheme()
@@ -183,29 +183,32 @@ export function ComposerPrompt() {
       <SubtleHover hover={hover} />
       <UserAvatar
         avatar={profile.avatar}
-        size={42}
+        size={40}
         type={profile.associated?.labeler ? 'labeler' : 'user'}
       />
       <View
         style={[
           a.flex_1,
           a.ml_md,
-          a.flex_row,
-          a.align_center,
           a.justify_between,
-          {
-            height: 40,
-          },
+          IS_WEB
+            ? [a.gap_md, a.pt_sm]
+            : [a.flex_row, a.align_center, {height: 40}],
         ]}>
         <Text
           style={[
             t.atoms.text_contrast_medium,
-            a.text_md,
+            IS_WEB ? a.text_xl : a.text_md,
             {includeFontPadding: false},
           ]}>
           <Trans>What's up?</Trans>
         </Text>
-        <View style={[a.flex_row, a.gap_md]}>
+        <View
+          style={[
+            a.flex_row,
+            a.gap_md,
+            IS_WEB && [a.align_center, a.justify_between],
+          ]}>
           {IS_NATIVE && (
             <Button
               onPress={e => {
@@ -245,11 +248,27 @@ export function ComposerPrompt() {
                   color:
                     hovered || pressed || focused
                       ? t.palette.primary_500
-                      : t.palette.contrast_300,
+                      : IS_WEB
+                        ? t.palette.primary_500
+                        : t.palette.contrast_300,
                 }}
               />
             )}
           </Button>
+          {IS_WEB && (
+            <Button
+              onPress={e => {
+                e.stopPropagation()
+                onPress()
+              }}
+              label={_(msg`Compose new post`)}
+              color="primary"
+              size="small">
+              <ButtonText>
+                <Trans context="action">Post</Trans>
+              </ButtonText>
+            </Button>
+          )}
         </View>
       </View>
     </Pressable>

@@ -221,7 +221,8 @@ let PostControls = ({
               comment:
                 'Accessibility label for the reply button, verb form followed by number of replies and noun form',
             })}
-            big={big}>
+            big={big}
+            hoverColor={t.palette.primary_500}>
             <PostControlButtonIcon icon={Bubble} />
             {typeof post.replyCount !== 'undefined' && post.replyCount > 0 && (
               <PostControlButtonText>

@@ -66,13 +66,17 @@ export function DesktopFeeds() {
     <View
       style={[
         a.flex_1,
+        a.p_sm,
+        a.rounded_lg,
+        a.border,
+        t.atoms.border_contrast_low,
+        t.atoms.bg_contrast_25,
         web({
           gap: 2,
           /*
            * Small padding prevents overflow prior to actually overflowing the
            * height of the screen with lots of feeds.
            */
-          paddingTop: 2,
           overflowY: 'auto',
         }),
       ]}>

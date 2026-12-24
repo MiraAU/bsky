@@ -37,6 +37,7 @@ const Context = createContext<{
   focused: boolean
   onFocus: () => void
   onBlur: () => void
+  rounded: boolean
 }>({
   inputRef: null,
   isInvalid: false,
@@ -46,6 +47,7 @@ const Context = createContext<{
   focused: false,
   onFocus: () => {},
   onBlur: () => {},
+  rounded: false,
 })
 Context.displayName = 'TextFieldContext'
 
@@ -54,10 +56,19 @@ export function useTextFieldContext() {
 }
 
 export type RootProps = React.PropsWithChildren<
-  {isInvalid?: boolean} & TextStyleProp
+  {
+    isInvalid?: boolean
+    /** Pill-shaped chrome instead of the default rounded rectangle. */
+    rounded?: boolean
+  } & TextStyleProp
 >
 
-export function Root({children, isInvalid = false, style}: RootProps) {
+export function Root({
+  children,
+  isInvalid = false,
+  rounded = false,
+  style,
+}: RootProps) {
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const {
     state: hovered,
@@ -76,6 +87,7 @@ export function Root({children, isInvalid = false, style}: RootProps) {
       onFocus,
       onBlur,
       isInvalid,
+      rounded,
     }),
     [
       inputRef,
@@ -86,6 +98,7 @@ export function Root({children, isInvalid = false, style}: RootProps) {
       onFocus,
       onBlur,
       isInvalid,
+      rounded,
     ],
   )
 
@@ -285,7 +298,7 @@ export function createInput(Component: typeof TextInput) {
             a.z_10,
             a.absolute,
             a.inset_0,
-            {borderRadius: 10},
+            {borderRadius: ctx.rounded ? 999 : 10},
             t.atoms.bg_contrast_50,
             {borderColor: 'transparent', borderWidth: 1},
             ctx.hovered ? chromeHover : {},

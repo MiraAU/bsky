@@ -4,8 +4,10 @@ import {type GestureResponderEvent, type Insets, type View} from 'react-native'
 import {useHaptics} from '#/lib/haptics'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, type ButtonProps} from '#/components/Button'
+import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Text, type TextProps} from '#/components/Typography'
+import {IS_WEB} from '#/env'
 
 export const DEFAULT_HITSLOP = {top: 5, bottom: 10, left: 10, right: 10}
 
@@ -25,6 +27,7 @@ export function PostControlButton({
   big,
   active,
   activeColor,
+  hoverColor,
   ...props
 }: Omit<ButtonProps, 'hitSlop'> & {
   ref?: React.Ref<React.ComponentRef<typeof View>>
@@ -32,20 +35,30 @@ export function PostControlButton({
   big?: boolean
   color?: string
   activeColor?: string
+  /** Tints the icon and count while the pointer is over the button. Web only. */
+  hoverColor?: string
   hitSlop?: Insets
 }) {
   const t = useTheme()
   const haptics = useHaptics()
+  const {
+    state: hovered,
+    onIn: onHoverIn,
+    onOut: onHoverOut,
+  } = useInteractionState()
+  const tint = IS_WEB && hovered ? (hoverColor ?? activeColor) : undefined
 
   const ctx = useMemo(
     () => ({
       big,
       active,
       color: {
-        color: activeColor && active ? activeColor : t.palette.contrast_500,
+        color:
+          tint ??
+          (activeColor && active ? activeColor : t.palette.contrast_500),
       },
     }),
-    [big, active, activeColor, t.palette.contrast_500],
+    [big, active, activeColor, tint, t.palette.contrast_500],
   )
 
   const style = useMemo(
@@ -82,6 +95,8 @@ export function PostControlButton({
       onLongPress={handleLongPress}
       style={style}
       hoverStyle={t.atoms.bg_contrast_25}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
       shape="round"
       variant="ghost"
       color="secondary"

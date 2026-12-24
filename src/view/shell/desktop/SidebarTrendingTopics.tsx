@@ -13,7 +13,6 @@ import {useTrendingConfig} from '#/state/service-config'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
-import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {Link} from '#/components/Link'
 import * as Prompt from '#/components/Prompt'
 import {
@@ -59,10 +58,15 @@ function Inner() {
   return error || noTopics ? null : (
     <>
       <View
-        style={[a.p_lg, a.rounded_md, a.border, t.atoms.border_contrast_low]}>
+        style={[
+          a.p_lg,
+          a.rounded_lg,
+          a.border,
+          t.atoms.border_contrast_low,
+          t.atoms.bg_contrast_25,
+        ]}>
         <View style={[a.flex_row, a.align_center, a.gap_xs, a.pb_md]}>
-          <TrendingIcon width={16} height={16} fill={t.atoms.text.color} />
-          <Text style={[a.flex_1, a.text_md, a.font_semi_bold]}>
+          <Text style={[a.flex_1, a.text_xl, a.font_bold]}>
             <Trans>Trending</Trans>
           </Text>
           {exploreTopicCount > DEFAULT_LIMIT ? (
@@ -97,7 +101,7 @@ function Inner() {
           </Button>
         </View>
 
-        <View style={[a.gap_xs]}>
+        <View style={[a.gap_md]}>
           {isLoading ? (
             Array(DEFAULT_LIMIT)
               .fill(0)
@@ -153,11 +157,11 @@ function Inner() {
                         <Text
                           style={[
                             a.flex_1,
-                            a.text_sm,
+                            a.text_md,
                             a.leading_snug,
-                            hovered
-                              ? [t.atoms.text, a.underline]
-                              : t.atoms.text_contrast_medium,
+                            a.font_bold,
+                            t.atoms.text,
+                            hovered && a.underline,
                           ]}>
                           {topic.displayName ?? topic.topic}
                         </Text>

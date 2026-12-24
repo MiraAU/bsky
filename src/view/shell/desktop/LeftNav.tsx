@@ -6,7 +6,6 @@ import {
   View,
 } from 'react-native'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
-import {PlatformInfo} from '@bsky.app/expo-bluesky-swiss-army'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation, useNavigationState} from '@react-navigation/native'
@@ -42,6 +41,7 @@ import {useCloseAllActiveElements} from '#/state/util'
 import {LoadingPlaceholder} from '#/view/com/util/LoadingPlaceholder'
 import {PressableWithHover} from '#/view/com/util/PressableWithHover'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
+import {Logomark} from '#/view/icons/Logomark'
 import {NavSignupCard} from '#/view/shell/NavSignupCard'
 import {
   atoms as a,
@@ -101,6 +101,7 @@ import {
   CENTER_COLUMN_OFFSET,
   CENTER_COLUMN_WIDTH,
 } from '#/components/Layout/const'
+import {Link} from '#/components/Link'
 import * as Menu from '#/components/Menu'
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
@@ -131,7 +132,7 @@ const NAV_ITEM_TO_TAB: Partial<
   settings: 'Settings',
 }
 
-export const LEFT_NAV_STANDARD_WIDTH = 240
+export const LEFT_NAV_STANDARD_WIDTH = 260
 export const LEFT_NAV_MINIMAL_WIDTH = 80
 const LEFT_NAV_PWI_WIDTH = 245
 
@@ -157,7 +158,7 @@ function ProfileCard({minimal}: {minimal: boolean}) {
   const {isActive: live} = useActorStatus(profile)
 
   return (
-    <View style={[a.pb_md, !minimal && [a.w_full, a.align_start]]}>
+    <View style={[a.pt_md, !minimal && a.w_full]}>
       {!isLoading && profile ? (
         <Menu.Root>
           <Menu.Trigger label={l`Switch accounts`}>
@@ -176,46 +177,20 @@ function ProfileCard({minimal}: {minimal: boolean}) {
                     a.align_center,
                     a.flex_row,
                     {gap: 6},
-                    !minimal && [a.pl_lg, a.pr_md],
+                    !minimal && a.p_md,
                   ]}>
-                  <View
-                    style={[
-                      !PlatformInfo.getIsReducedMotionEnabled() && [
-                        a.transition_transform,
-                        {transitionDuration: '250ms'},
-                        !active && a.transition_delay_50ms,
-                      ],
-                      a.relative,
-                      a.z_10,
-                      active && {
-                        transform: [
-                          {scale: !minimal ? 2 / 3 : 0.8},
-                          {translateX: !minimal ? -22 : 0},
-                        ],
-                      },
-                    ]}>
-                    <UserAvatar
-                      avatar={profile.avatar}
-                      size={LARGE_ELEMENT_SIZE}
-                      type={profile?.associated?.labeler ? 'labeler' : 'user'}
-                      live={live}
-                    />
-                  </View>
+                  <UserAvatar
+                    avatar={profile.avatar}
+                    size={40}
+                    type={profile?.associated?.labeler ? 'labeler' : 'user'}
+                    live={live}
+                  />
                   {!minimal && (
                     <>
-                      <View
-                        style={[
-                          a.flex_1,
-                          a.transition_opacity,
-                          !active && a.transition_delay_50ms,
-                          {
-                            marginLeft: tokens.space.xl * -1,
-                            opacity: active ? 1 : 0,
-                          },
-                        ]}>
+                      <View style={[a.flex_1, a.align_start, a.ml_xs]}>
                         <Text
                           emoji
-                          style={[a.font_bold, a.text_sm, a.leading_snug]}
+                          style={[a.font_bold, a.text_md, a.leading_snug]}
                           numberOfLines={1}>
                           {sanitizeDisplayName(
                             profile.displayName || profile.handle,
@@ -223,7 +198,7 @@ function ProfileCard({minimal}: {minimal: boolean}) {
                         </Text>
                         <Text
                           style={[
-                            a.text_xs,
+                            a.text_sm,
                             a.leading_snug,
                             t.atoms.text_contrast_medium,
                           ]}
@@ -233,11 +208,7 @@ function ProfileCard({minimal}: {minimal: boolean}) {
                       </View>
                       <EllipsisIcon
                         aria-hidden={true}
-                        style={[
-                          t.atoms.text_contrast_medium,
-                          a.transition_opacity,
-                          {opacity: active ? 1 : 0},
-                        ]}
+                        style={t.atoms.text}
                         size="sm"
                       />
                     </>
@@ -511,7 +482,9 @@ function NavItem({
         a.align_center,
         a.p_md,
         a.rounded_full,
-        a.gap_sm,
+        a.gap_lg,
+        !minimal && a.self_start,
+        !minimal && a.pr_xl,
         a.outline_inset_1,
         a.transition_color,
       ]}
@@ -591,7 +564,8 @@ function NavItem({
       </View>
       {!minimal && (
         <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-          <Text style={[a.text_xl, isSelected ? a.font_bold : a.font_normal]}>
+          <Text
+            style={[{fontSize: 20}, isSelected ? a.font_bold : a.font_normal]}>
             {label}
           </Text>
           {beta && <BetaTag />}
@@ -654,11 +628,12 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
         onPress={() => void onPressCompose()}
         size="large"
         color="primary"
-        style={layout.button}>
-        <ButtonIcon icon={EditBigIcon} size={minimal ? 'lg' : 'sm'} />
-        {!minimal && (
-          <ButtonText>
-            <Trans context="action">New post</Trans>
+        style={[layout.button, !minimal && [a.flex_1, {height: 52}]]}>
+        {minimal ? (
+          <ButtonIcon icon={EditBigIcon} size="lg" />
+        ) : (
+          <ButtonText style={[a.text_lg, a.font_bold]}>
+            <Trans context="action">Post</Trans>
           </ButtonText>
         )}
       </Button>
@@ -677,6 +652,7 @@ export function DesktopLeftNav({
   const {i18n, t: l} = useLingui()
   const ax = useAnalytics()
   const {gtMobile} = useBreakpoints()
+  const t = useTheme()
 
   const aa = useAgeAssurance()
   // splitview uses the minimal variant of the leftnav. unfortunately there's no easy
@@ -717,7 +693,12 @@ export function DesktopLeftNav({
   const content = (
     <>
       {hasSession ? (
-        <ProfileCard minimal={leftNavMinimal} />
+        <Link
+          to="/"
+          label={l`Home`}
+          style={[a.p_md, a.rounded_full, !leftNavMinimal && a.self_start]}>
+          <Logomark width={30} fill={t.palette.primary_500} />
+        </Link>
       ) : !leftNavMinimal ? (
         <View style={[a.pt_xl]}>
           <NavSignupCard />
@@ -826,6 +807,8 @@ export function DesktopLeftNav({
             icons={{inactive: SettingsIcon, active: SettingsFilledIcon}}
           />
           <ComposeBtn minimal={leftNavMinimal} />
+          <View style={a.flex_1} />
+          <ProfileCard minimal={leftNavMinimal} />
         </>
       )}
     </>
@@ -838,7 +821,7 @@ export function DesktopLeftNav({
       style={[
         a.fixed,
         a.top_0,
-        web(a.p_lg),
+        web([a.px_md, a.py_xs, a.h_full]),
         styles.leftNav,
         native(a.bottom_0),
         !hasSession && !leftNavMinimal && {width: LEFT_NAV_PWI_WIDTH},
@@ -870,6 +853,7 @@ export function DesktopLeftNav({
         <ScrollView
           style={[a.flex_1, a.w_full]}
           contentContainerStyle={[
+            a.flex_grow,
             a.p_lg,
             {
               paddingTop: insets.top + tokens.space.lg,

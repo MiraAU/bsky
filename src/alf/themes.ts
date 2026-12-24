@@ -1,13 +1,22 @@
-import {
-  createThemes,
-  DEFAULT_PALETTE,
-  DEFAULT_SUBDUED_PALETTE,
-} from '@bsky.app/alf'
+import {createThemes} from '@bsky.app/alf'
 
-const DEFAULT_THEMES = createThemes({
-  defaultPalette: DEFAULT_PALETTE,
-  subduedPalette: DEFAULT_SUBDUED_PALETTE,
-})
+import {
+  defaultPalette,
+  lightSourcePalette,
+  subduedPalette,
+} from '#/alf/palettes'
+
+/*
+ * `createThemes` derives dark and dim by inverting its inputs, so the light
+ * theme is built separately to allow light and dark to differ on web.
+ */
+const DEFAULT_THEMES = {
+  ...createThemes({defaultPalette, subduedPalette}),
+  light: createThemes({
+    defaultPalette: lightSourcePalette,
+    subduedPalette,
+  }).light,
+}
 
 export const themes = {
   lightPalette: DEFAULT_THEMES.light.palette,

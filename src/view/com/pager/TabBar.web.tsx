@@ -142,7 +142,7 @@ export function TabBar({
                       styles.itemText,
                       selected ? t.atoms.text : t.atoms.text_contrast_medium,
                       a.text_md,
-                      a.font_semi_bold,
+                      selected ? a.font_bold : a.font_medium,
                       {lineHeight: 20},
                     ]}>
                     {item}
@@ -194,8 +194,8 @@ const desktopStyles = StyleSheet.create({
   item: {
     flexGrow: 1,
     alignItems: 'stretch',
-    paddingTop: 14,
-    paddingHorizontal: 14,
+    paddingTop: 16,
+    paddingHorizontal: 16,
     justifyContent: 'center',
   },
   itemInner: {
@@ -204,15 +204,16 @@ const desktopStyles = StyleSheet.create({
   },
   itemText: {
     textAlign: 'center',
-    paddingBottom: 10 + 3,
+    paddingBottom: 13 + 4,
   },
   itemIndicator: {
     position: 'absolute',
     bottom: 0,
-    height: 3,
+    height: 4,
+    borderRadius: 2,
     left: '50%',
     transform: 'translateX(-50%)',
-    minWidth: 45,
+    minWidth: 56,
     width: '100%',
   },
   outerBottomBorder: {
@@ -247,15 +248,16 @@ const mobileStyles = StyleSheet.create({
   },
   itemText: {
     textAlign: 'center',
-    paddingBottom: 10 + 3,
+    paddingBottom: 13 + 4,
   },
   itemIndicator: {
     position: 'absolute',
     bottom: 0,
-    height: 3,
+    height: 4,
+    borderRadius: 2,
     left: '50%',
     transform: 'translateX(-50%)',
-    minWidth: 45,
+    minWidth: 56,
     width: '100%',
   },
   outerBottomBorder: {
