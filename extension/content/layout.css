@@ -1,0 +1,135 @@
+/* Chirp is Twitter's own font and isn't bundled; used only if installed. */
+#root,
+#root * {
+  font-family:
+    TwitterChirp, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif !important;
+}
+
+/* ---------- left navigation ---------- */
+
+[data-bb='leftnav'] {
+  height: 100vh;
+  padding-top: 4px !important;
+}
+
+[data-bb='leftnav'] > * {
+  order: 2;
+  flex-shrink: 0;
+}
+
+[data-bb='leftnav'] > .bb-logo {
+  order: 1;
+  display: flex;
+  align-self: flex-start;
+  padding: 11px;
+  border-radius: 9999px;
+}
+
+[data-bb='leftnav'] > .bb-logo:hover {
+  background: rgb(29 155 240 / 0.1);
+}
+
+.bb-logo path {
+  fill: #1d9bf0;
+}
+
+[data-bb='leftnav'] > a[href] > div:last-child > div[dir] {
+  font-size: 20px !important;
+  line-height: 24px !important;
+}
+
+[data-bb='leftnav'] > a[href] {
+  align-self: flex-start;
+  gap: 20px !important;
+  padding-right: 24px !important;
+}
+
+/* The account switcher sits at the bottom, with name and handle visible. */
+[data-bb='leftnav'] > [data-bb='account'] {
+  order: 3;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+[data-bb='account'] button * {
+  opacity: 1 !important;
+}
+
+[data-bb='account'] button > div:first-child {
+  transform: none !important;
+}
+
+[data-bb='account'] button > div:nth-child(2) {
+  margin-left: 0 !important;
+}
+
+[data-bb='account'] button {
+  padding-block: 8px !important;
+  padding-left: 10px !important;
+}
+
+[data-bb='compose'] {
+  width: 100% !important;
+  min-height: 52px;
+  justify-content: center;
+  border-radius: 9999px !important;
+  margin-top: 4px;
+}
+
+[data-bb='compose'] > div[dir] {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+
+/* Full-width button: the label is enough, as on Twitter. */
+[data-bb='compose']:has(> div[dir]) > :not(div[dir]) {
+  display: none !important;
+}
+
+/* Narrow rail: round icon button. */
+[data-bb='compose']:not(:has(> div[dir])) {
+  width: 52px !important;
+  height: 52px;
+}
+
+[data-bb='leftnav'] > div:has([data-bb='compose']) {
+  align-self: stretch;
+}
+
+/* ---------- buttons and tabs ---------- */
+
+#root button {
+  border-radius: 9999px;
+}
+
+/* ---------- right sidebar ---------- */
+
+[data-bb='search'] {
+  min-height: 44px;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+[data-bb='search'] > div {
+  border-radius: 9999px !important;
+}
+
+[data-bb='card'] {
+  border-radius: 16px !important;
+  border-color: transparent !important;
+  background-color: rgb(var(--bb-F9FAFB, 247 249 249)) !important;
+}
+
+html.theme--dark [data-bb='card'] {
+  background-color: #16181c !important;
+}
+
+html.theme--dim [data-bb='card'] {
+  background-color: #1e2732 !important;
+}
+
+[data-bb='card'] > div:first-child > div[dir]:first-of-type {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}

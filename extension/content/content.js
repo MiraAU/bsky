@@ -1,0 +1,358 @@
+/*
+ * Restyles the running Bluesky web app. React owns the DOM, so nothing here
+ * moves or removes its nodes: we only change attributes and text, and redo the
+ * change whenever React writes its own value back.
+ */
+;(() => {
+  const {paths, icons, dict, patterns} = globalThis.BLUE_BIRD_DATA
+  const html = document.documentElement
+
+  /* ---------- colors ---------- */
+
+  /* Bluesky hex -> Twitter hex, per theme. Unlisted colors are left alone. */
+  const ACCENT = {
+    F5F9FF: 'F7FBFE', E5F0FF: 'E8F5FD', CCE1FF: 'D2EBFC', A8CCFF: 'A5D7F9',
+    '75AFFF': '8ECDF8', '4291FF': '4EB0F3', '006AFF': '1D9BF0',
+    '0059D6': '1A8CD8', '0048AD': '1670B0', '00398A': '125A8C',
+    '002861': '0E4465', '001E47': '0A3049', '001533': '071F30',
+    EC4899: 'F91880', '09B35E': '00BA7C', '04904A': '00A36D',
+    E91646: 'F4212E', CA123D: 'DC1E29',
+  }
+  const LIGHT = {
+    ...ACCENT,
+    F9FAFB: 'F7F9F9', EFF2F6: 'EFF3F4', DCE2EA: 'EFF3F4', C0CAD8: 'CFD9DE',
+    A5B2C5: 'B9CAD3', '8798B0': '829AAB', '667B99': '536471',
+    526580: '536471', 405168: '536471', '313F54': '333639',
+    '232E3E': '272C30', '19222E': '1D1F23', 111822: '0F1419',
+    '000000': '0F1419',
+  }
+  const DARK = {
+    ...ACCENT,
+    111822: '16181C', '19222E': '1D1F23', '232E3E': '2F3336',
+    '313F54': '333639', 405168: '3E4144', 526580: '536471',
+    '667B99': '71767B', '8798B0': '8B98A5', A5B2C5: '71767B',
+    C0CAD8: 'B9BEC2', DCE2EA: 'D6D9DB', EFF2F6: 'E7E9EA', F9FAFB: 'F7F9F9',
+  }
+  const DIM = {
+    ...ACCENT,
+    '0F73FF': '1D9BF0', '0661E0': '1A8CD8', '4D97FF': '4EB0F3',
+    EBF3FF: 'E8F5FD', D6E7FF: 'D2EBFC', '122949': '0A3049',
+    EB2452: 'F4212E', '0AC266': '00BA7C',
+    '151D28': '15202B', '1C2736': '1E2732', '222E3F': '22303C',
+    '2C3A4E': '38444D', 394960: '425364', '485B75': '4C5F70',
+    '586C89': '5C6E7E', '6F839F': '8B98A5', '8D9DB4': '8B98A5',
+    ABB8C9: '8B98A5', C3CDDA: 'C4CDD4', E2E7EE: 'F7F9F9',
+  }
+  const KNOWN = new Set(
+    [LIGHT, DARK, DIM].flatMap(theme => Object.keys(theme)),
+  )
+
+  const triple = hex => hex.match(/../g).map(h => parseInt(h, 16)).join(' ')
+  const vars = theme =>
+    Object.entries(theme)
+      .map(([from, to]) => `--bb-${from}:${triple(to)};`)
+      .join('')
+
+  /* SVG colors are attributes, which plain CSS can match and override. */
+  const svgRules = [...KNOWN]
+    .flatMap(hex =>
+      ['fill', 'stroke', 'stop-color'].map(
+        prop =>
+          `[${prop}="#${hex}" i]{${prop}:rgb(var(--bb-${hex},${triple(hex)}))}`,
+      ),
+    )
+    .join('')
+
+  const style = document.createElement('style')
+  style.id = 'blue-bird-colors'
+  style.textContent =
+    `:root{${vars(LIGHT)}}html.theme--dark{${vars(DARK)}}` +
+    `html.theme--dim{${vars(DIM)}}${svgRules}`
+  html.appendChild(style)
+
+  const COLOR =
+    /#([0-9a-f]{6})\b|rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/gi
+
+  function recolor(value) {
+    return value.replace(COLOR, (match, hex, r, g, b, alpha = '1') => {
+      const key = (
+        hex ??
+        [r, g, b].map(n => Number(n).toString(16).padStart(2, '0')).join('')
+      ).toUpperCase()
+      if (!KNOWN.has(key)) return match
+      return `rgb(var(--bb-${key}, ${triple(key)}) / ${alpha})`
+    })
+  }
+
+  function recolorDeclarations(decl) {
+    for (let i = 0; i < decl.length; i++) {
+      const prop = decl[i]
+      const value = decl.getPropertyValue(prop)
+      if (!value.includes('rgb') && !value.includes('#')) continue
+      if (value.includes('var(--bb-')) continue
+      const next = recolor(value)
+      if (next !== value) {
+        decl.setProperty(prop, next, decl.getPropertyPriority(prop))
+      }
+    }
+  }
+
+  /* React Native Web inserts CSS rules at runtime, which mutates no node. */
+  const seenRules = new WeakSet()
+  function recolorRules(rules) {
+    for (const rule of rules) {
+      if (rule.cssRules?.length) recolorRules(rule.cssRules)
+      if (!rule.style || seenRules.has(rule)) continue
+      seenRules.add(rule)
+      recolorDeclarations(rule.style)
+    }
+  }
+  function recolorSheets() {
+    for (const sheet of document.styleSheets) {
+      if (sheet.ownerNode === style) continue
+      try {
+        recolorRules(sheet.cssRules)
+      } catch {
+        /* Cross-origin stylesheets can't be read. */
+      }
+    }
+  }
+
+  /* ---------- wording ---------- */
+
+  const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const matchers = patterns.map(([from, to]) => ({
+    re: new RegExp(`^${from.split('\u0000').map(escape).join('(.+?)')}$`, 's'),
+    to: to.split('\u0000'),
+  }))
+
+  function translate(text) {
+    const core = text.trim()
+    if (!core || core.length > 400) return text
+    let next = Object.hasOwn(dict, core) ? dict[core] : undefined
+    if (next === undefined && /post|ポスト|投稿/i.test(core)) {
+      for (const {re, to} of matchers) {
+        const found = core.match(re)
+        if (!found) continue
+        next = to.reduce((out, part, i) => out + found[i] + part)
+        break
+      }
+    }
+    return next === undefined ? text : text.replace(core, () => next)
+  }
+
+  /* Anything a person wrote. Its wording is theirs, so never touch it. */
+  const USER_CONTENT =
+    '[data-word-wrap], [contenteditable="true"], [data-testid="postText"], script, style, textarea'
+
+  function translateText(node) {
+    const parent = node.parentElement
+    if (!parent || parent.closest(USER_CONTENT)) return
+    let next = translate(node.data)
+    /* "Saved" is too common a word to rename outside the nav link. */
+    if (parent.closest('a[href="/saved"]')) {
+      next = next.replace(/^Saved$/, 'Bookmarks').replace(/^保存済み$/, 'ブックマーク')
+    }
+    if (next !== node.data) node.data = next
+  }
+
+  const ATTRIBUTES = ['aria-label', 'placeholder', 'data-tooltip']
+  function translateAttributes(el) {
+    if (el.closest('[data-word-wrap]')) return
+    for (const name of ATTRIBUTES) {
+      const value = el.getAttribute(name)
+      if (!value) continue
+      const next = translate(value)
+      if (next !== value) el.setAttribute(name, next)
+    }
+  }
+
+  /* ---------- icons ---------- */
+
+  function swapIcon(path) {
+    const d = path.getAttribute('d')
+    const applied = path.dataset.bbIcon
+    if (applied && paths[applied].d === d) return
+    const match = Object.hasOwn(icons, d) ? icons[d] : undefined
+    if (!match) {
+      /* React reused this node for an icon we don't replace. */
+      if (applied) {
+        delete path.dataset.bbIcon
+        path.removeAttribute('style')
+      }
+      return
+    }
+    const [key, index] = match
+    const icon = paths[key]
+    path.removeAttribute('style')
+    path.dataset.bbIcon = key
+    /* Multi-path icons get the whole glyph in their first path. */
+    if (index > 0) {
+      path.style.display = 'none'
+      return
+    }
+    path.setAttribute('d', icon.d)
+    const color =
+      path.getAttribute('fill') === 'none'
+        ? path.getAttribute('stroke')
+        : path.getAttribute('fill')
+    if (!color) return
+    const paint = recolor(color)
+    if (icon.outline || icon.bold) {
+      path.style.stroke = paint
+      path.style.strokeWidth = String(icon.outline ?? icon.bold)
+      path.style.strokeLinejoin = 'round'
+      path.style.fill = icon.outline ? 'none' : paint
+    } else {
+      path.style.fill = paint
+      path.style.stroke = 'none'
+    }
+    path.style.fillRule = 'nonzero'
+    path.style.clipRule = 'nonzero'
+    if (key === 'bird') {
+      path.ownerSVGElement.setAttribute('viewBox', '0 0 24 24')
+      path.style.fill = 'rgb(29 155 240)'
+    }
+  }
+
+  /* ---------- page chrome ---------- */
+
+  const BIRD_URL = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#1d9bf0" d="${paths.bird.d}"/></svg>`,
+  )}`
+
+  function updateHead() {
+    const title = document.title
+    const next = title.replace(
+      /^(.*?) — Bluesky$/,
+      (_, page) => `${translate(page)} / Twitter`,
+    )
+    if (next !== title) document.title = next === 'Bluesky' ? 'Twitter' : next
+    for (const link of document.querySelectorAll('link[rel*="icon"]')) {
+      if (link.getAttribute('href') !== BIRD_URL) link.href = BIRD_URL
+    }
+  }
+
+  const tag = (el, name) => {
+    if (el && el.dataset.bb !== name) el.dataset.bb = name
+  }
+
+  function tagLayout() {
+    for (const nav of document.querySelectorAll('[role="navigation"]')) {
+      if (!nav.querySelector(':scope > a[href="/settings"]')) continue
+      tag(nav, 'leftnav')
+      tag(nav.firstElementChild, 'account')
+      const compose = nav.querySelector('[data-bb-icon="compose"]')
+      tag(compose?.closest('button'), 'compose')
+      if (!nav.querySelector(':scope > .bb-logo')) addLogo(nav)
+    }
+    const terms = document.querySelector(
+      'a[href="https://bsky.social/about/support/tos"]',
+    )
+    let side = terms?.parentElement
+    while (side && side !== document.body) {
+      if (getComputedStyle(side).position === 'fixed') break
+      side = side.parentElement
+    }
+    if (side && side !== document.body) {
+      tag(side, 'sidebar')
+      for (const child of side.children) {
+        const input = child.querySelector('input')
+        if (input) tag(input.parentElement, 'search')
+        else if (parseFloat(getComputedStyle(child).borderTopWidth) > 0) {
+          tag(child, 'card')
+        }
+      }
+    }
+  }
+
+  /*
+   * The logo is our one added node. It sits first in the DOM order used by CSS
+   * `order`, but is appended last so React's own children keep their indexes.
+   */
+  function addLogo(nav) {
+    const link = document.createElement('a')
+    link.className = 'bb-logo'
+    link.href = '/'
+    link.setAttribute('aria-label', 'Twitter')
+    link.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path/></svg>`
+    link.querySelector('path').setAttribute('d', paths.bird.d)
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return
+      const home = nav.querySelector(':scope > a[href="/"]:not(.bb-logo)')
+      if (!home) return
+      event.preventDefault()
+      home.click()
+    })
+    nav.appendChild(link)
+  }
+
+  /* ---------- observe ---------- */
+
+  function visitElement(el) {
+    if (el === style) return
+    if (el.tagName === 'path') swapIcon(el)
+    if (el.style?.length) recolorDeclarations(el.style)
+    translateAttributes(el)
+  }
+
+  function visit(node) {
+    if (node.nodeType === Node.TEXT_NODE) return translateText(node)
+    if (node.nodeType !== Node.ELEMENT_NODE) return
+    visitElement(node)
+    const walker = document.createTreeWalker(
+      node,
+      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    )
+    while (walker.nextNode()) {
+      const child = walker.currentNode
+      if (child.nodeType === Node.TEXT_NODE) translateText(child)
+      else visitElement(child)
+    }
+  }
+
+  let queued = false
+  function schedule() {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      recolorSheets()
+      tagLayout()
+      updateHead()
+    })
+  }
+
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'childList') record.addedNodes.forEach(visit)
+      else if (record.type === 'characterData') translateText(record.target)
+      else if (record.attributeName === 'd') swapIcon(record.target)
+      else if (record.attributeName === 'style') {
+        recolorDeclarations(record.target.style)
+      } else if (
+        record.attributeName === 'fill' ||
+        record.attributeName === 'stroke'
+      ) {
+        /* Same icon, new color (e.g. hover, liked): repaint our override. */
+        const path = record.target
+        const key = path.dataset?.bbIcon
+        if (!key) continue
+        delete path.dataset.bbIcon
+        const original = Object.keys(icons).find(d => icons[d][0] === key)
+        path.setAttribute('d', original)
+        swapIcon(path)
+      } else translateAttributes(record.target)
+    }
+    schedule()
+  }).observe(html, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['style', 'd', 'fill', 'stroke', 'class', ...ATTRIBUTES],
+  })
+
+  visit(html)
+  schedule()
+})()
