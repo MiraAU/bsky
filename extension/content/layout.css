@@ -245,3 +245,23 @@ html.theme--dim .bb-more {
   padding: 14px 16px;
   text-decoration: none;
 }
+
+/* ---------- search box ---------- */
+
+/* The field's gray backdrop becomes an outline. */
+[data-bb='search'] > input + div {
+  background-color: transparent !important;
+  border: 1px solid #cfd9de !important;
+}
+
+html.theme--dark [data-bb='search'] > input + div {
+  border-color: #333639 !important;
+}
+
+html.theme--dim [data-bb='search'] > input + div {
+  border-color: #38444d !important;
+}
+
+[data-bb='search'] > input:focus + div {
+  border-color: #1d9bf0 !important;
+}
