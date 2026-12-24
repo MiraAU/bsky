@@ -1,6 +1,7 @@
 /* Chirp is Twitter's own font and isn't bundled; used only if installed. */
 #root,
-#root * {
+#root *,
+.bb-menu * {
   font-family:
     TwitterChirp, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Helvetica, Arial, sans-serif !important;
@@ -132,4 +133,115 @@ html.theme--dim [data-bb='card'] {
 [data-bb='card'] > div:first-child > div[dir]:first-of-type {
   font-size: 20px !important;
   font-weight: 800 !important;
+}
+
+/* ---------- wider left navigation ---------- */
+
+/* Below this width Bluesky switches to its narrow icon rail. */
+@media (min-width: 1301px) {
+  [data-bb='leftnav']:has([data-bb='compose'] > div[dir]) {
+    width: 280px !important;
+    padding-left: 13px !important;
+    padding-right: 34px !important;
+  }
+
+  /* Keep the "scroll to top" button inside the column, off the account card. */
+  [data-testid='loadLatestBtn'] {
+    left: calc(50vw - 282px) !important;
+  }
+}
+
+[data-bb='headerlogo'] {
+  visibility: hidden;
+}
+
+/* ---------- "More" menu ---------- */
+
+[data-bb='leftnav'] > :is(a[href='/feeds'], a[href='/lists'], a[href='/saved'],
+    a[href='/settings'], a[href='/atmosphere']) {
+  display: none !important;
+}
+
+[data-bb='leftnav'] > div:has([data-bb='compose']) {
+  order: 3;
+}
+
+[data-bb='leftnav'] > [data-bb='account'] {
+  order: 4;
+}
+
+.bb-more {
+  order: 2;
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 24px 12px 12px;
+  border: 0;
+  background: none;
+  color: rgb(var(--bb-000000, 15 20 25));
+  font-size: 20px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.bb-more svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+/* Narrow rail: icon only. */
+[data-bb='leftnav']:not(:has([data-bb='compose'] > div[dir])) > .bb-more {
+  align-self: center;
+  padding-right: 12px;
+}
+
+[data-bb='leftnav']:not(:has([data-bb='compose'] > div[dir])) > .bb-more span {
+  display: none;
+}
+
+.bb-more:hover,
+.bb-menu > a:hover {
+  background-color: rgb(128 128 128 / 0.12);
+}
+
+.bb-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 0 15px rgb(101 119 134 / 0.2),
+    0 0 3px 1px rgb(101 119 134 / 0.15);
+}
+
+html.theme--dark .bb-menu {
+  background: #000;
+}
+
+html.theme--dim .bb-menu {
+  background: #15202b;
+}
+
+html.theme--dark .bb-more {
+  color: #e7e9ea;
+}
+
+html.theme--dim .bb-more {
+  color: #f7f9f9;
+}
+
+.bb-menu > a {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  text-decoration: none;
 }

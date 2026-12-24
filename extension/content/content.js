@@ -245,7 +245,9 @@
       const compose = nav.querySelector('[data-bb-icon="compose"]')
       tag(compose?.closest('button'), 'compose')
       if (!nav.querySelector(':scope > .bb-logo')) addLogo(nav)
+      if (!nav.querySelector(':scope > .bb-more')) addMore(nav)
     }
+    tagHeaderLogo()
     const terms = document.querySelector(
       'a[href="https://bsky.social/about/support/tos"]',
     )
@@ -286,6 +288,96 @@
     })
     nav.appendChild(link)
   }
+
+  /* The bird above the home tabs. It shares a row with the feeds link. */
+  function tagHeaderLogo() {
+    for (const path of document.querySelectorAll(
+      '#root path[data-bb-icon="bird"]',
+    )) {
+      if (path.closest('[role="navigation"]')) continue
+      let row = path.ownerSVGElement
+      for (let depth = 0; row && depth < 6; depth++) {
+        row = row.parentElement
+        if (row?.querySelector('a[href="/feeds"]')) {
+          tag(path.ownerSVGElement, 'headerlogo')
+          break
+        }
+      }
+    }
+  }
+
+  /* ---------- "More" menu ---------- */
+
+  /* Links that stay in the DOM, hidden by CSS, and are offered under More. */
+  const MORE_LINKS = [
+    '/saved',
+    '/lists',
+    '/feeds',
+    '/atmosphere',
+    '/settings',
+  ]
+  let menu = null
+
+  function closeMenu() {
+    menu?.remove()
+    menu = null
+  }
+
+  function openMenu(nav, button) {
+    menu = document.createElement('div')
+    menu.className = 'bb-menu'
+    for (const href of MORE_LINKS) {
+      const original = nav.querySelector(`:scope > a[href="${href}"]`)
+      if (!original) continue
+      const item = original.cloneNode(true)
+      item.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return
+        event.preventDefault()
+        closeMenu()
+        original.click()
+      })
+      menu.appendChild(item)
+    }
+    document.body.appendChild(menu)
+    /* Open upwards from the button, as far as the window allows. */
+    const rect = button.getBoundingClientRect()
+    const top = Math.min(
+      rect.bottom - menu.offsetHeight,
+      innerHeight - menu.offsetHeight - 8,
+    )
+    menu.style.top = `${Math.max(8, top)}px`
+    menu.style.left = `${Math.max(8, rect.left)}px`
+  }
+
+  function addMore(nav) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'bb-more'
+    const label = /[\u3040-\u30ff]/.test(
+      nav.querySelector(':scope > a[href="/"]:not(.bb-logo)')?.textContent,
+    )
+      ? 'もっと見る'
+      : 'More'
+    button.setAttribute('aria-label', label)
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor"/></svg><span></span>`
+    button.querySelector('path').setAttribute('d', paths.more.d)
+    button.querySelector('span').textContent = label
+    button.addEventListener('click', () =>
+      menu ? closeMenu() : openMenu(nav, button),
+    )
+    nav.appendChild(button)
+  }
+
+  addEventListener(
+    'pointerdown',
+    event => {
+      if (menu && !event.target.closest?.('.bb-menu, .bb-more')) closeMenu()
+    },
+    true,
+  )
+  addEventListener('keydown', event => event.key === 'Escape' && closeMenu())
+  addEventListener('popstate', closeMenu)
+  addEventListener('resize', closeMenu)
 
   /* ---------- observe ---------- */
 

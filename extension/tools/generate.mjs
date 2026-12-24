@@ -37,8 +37,6 @@ const ICON_RULES = [
   [/^GifSquare_/, 'gif'],
   [/^EmojiArc_/, 'emoji'],
   [/^EditBig_/, 'compose'],
-  [/^SettingsGear2_Filled/, 'moreActive'],
-  [/^SettingsGear2_Stroke2/, 'more'],
 ]
 
 /** Keeps only the subpaths that form the silhouette of an outline icon. */
@@ -76,7 +74,6 @@ const paths = {
   emoji: join_('emoji'),
   compose: join_('compose'),
   more: join_('more'),
-  moreActive: {d: tw.more[0], bold: 0.6},
   bird: join_('bird'),
 }
 
