@@ -248,6 +248,9 @@
       if (!nav.querySelector(':scope > .bb-more')) addMore(nav)
     }
     tagHeaderLogo()
+    tagTabs()
+    addToolbar()
+    moveTweetMenus()
     const terms = document.querySelector(
       'a[href="https://bsky.social/about/support/tos"]',
     )
@@ -261,8 +264,10 @@
       for (const child of side.children) {
         const input = child.querySelector('input')
         if (input) tag(input.parentElement, 'search')
+        else if (child.querySelector('a[href="/feeds"]')) tag(child, 'feeds')
         else if (parseFloat(getComputedStyle(child).borderTopWidth) > 0) {
           tag(child, 'card')
+          renameTrending(child)
         }
       }
     }
@@ -289,19 +294,106 @@
     nav.appendChild(link)
   }
 
-  /* The bird above the home tabs. It shares a row with the feeds link. */
+  /* The row above the home tabs: a spacer, the bird and a feeds link. */
   function tagHeaderLogo() {
     for (const path of document.querySelectorAll(
       '#root path[data-bb-icon="bird"]',
     )) {
-      if (path.closest('[role="navigation"]')) continue
-      let row = path.ownerSVGElement
-      for (let depth = 0; row && depth < 6; depth++) {
-        row = row.parentElement
-        if (row?.querySelector('a[href="/feeds"]')) {
-          tag(path.ownerSVGElement, 'headerlogo')
-          break
-        }
+      const row = path.ownerSVGElement.parentElement?.parentElement
+      /* Exactly that row, so a larger container is never hidden. */
+      if (row?.querySelector(':scope > a[href="/feeds"]')) tag(row, 'homerow')
+    }
+  }
+
+  function renameTrending(card) {
+    const title = card.querySelector(':scope > div:first-child > div[dir]')
+    const next = {Trending: 'What’s happening', トレンド: 'いまどうしてる？'}[
+      title?.textContent
+    ]
+    if (next) title.textContent = next
+  }
+
+  const svgIcon = (d, size = 20) =>
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`
+
+  /* Bold the selected tab, and offer "+" for more feeds. */
+  function tagTabs() {
+    const list = document.querySelector('[data-testid="homeScreenFeedTabs"]')
+    if (!list) return
+    for (const tab of list.querySelectorAll('[role="tab"]')) {
+      const bar = tab.querySelector('div[dir] > div')
+      if (!bar) continue
+      const color = getComputedStyle(bar).backgroundColor
+      tag(tab, color === 'rgba(0, 0, 0, 0)' ? 'tab' : 'tab-on')
+    }
+    if (list.querySelector(':scope > .bb-add-feed')) return
+    const add = document.createElement('button')
+    add.type = 'button'
+    add.className = 'bb-add-feed'
+    add.setAttribute('aria-label', 'Feeds')
+    add.innerHTML = svgIcon('M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2h7z')
+    add.addEventListener('click', () =>
+      document.querySelector('[data-bb="leftnav"] > a[href="/feeds"]')?.click(),
+    )
+    list.appendChild(add)
+  }
+
+  /*
+   * Twitter's composer toolbar. Clicks bubble up to Bluesky's box, which opens
+   * the composer; the picture button uses Bluesky's own file picker.
+   */
+  function addToolbar() {
+    const icon = document.querySelector('#root path[data-bb-icon="photo"]')
+    const original = icon?.closest('button')
+    const prompt = original?.parentElement.closest('[aria-label]:not(button)')
+    if (!prompt || prompt.querySelector('.bb-toolbar')) return
+    tag(prompt, 'prompt')
+    tag(original, 'prompt-image')
+    const bar = document.createElement('div')
+    bar.className = 'bb-toolbar'
+    for (const key of ['photo', 'gif', 'emoji']) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-label', key)
+      button.innerHTML = svgIcon(paths[key].d)
+      if (key === 'photo') {
+        button.addEventListener('click', event => {
+          event.stopPropagation()
+          original.click()
+        })
+      }
+      bar.appendChild(button)
+    }
+    const tweet = document.createElement('button')
+    tweet.type = 'button'
+    tweet.className = 'bb-tweet'
+    tweet.textContent = html.lang === 'ja' ? 'ツイートする' : 'Tweet'
+    bar.appendChild(tweet)
+    prompt.appendChild(bar)
+  }
+
+  /*
+   * Twitter has "..." beside the name, not in the action row. It is moved only
+   * visually, so React's tree and the menu's anchoring stay intact.
+   */
+  function moveTweetMenus() {
+    for (const item of document.querySelectorAll(
+      '[data-testid^="feedItem-by"]',
+    )) {
+      const button = item.querySelector('[data-testid="postDropdownBtn"]')
+      const time = item.querySelector('a[href*="/post/"][dir]')
+      const box = button?.parentElement
+      if (!box || !time) continue
+      const applied = parseFloat(box.style.translate.split(' ')[1]) || 0
+      const offset =
+        box.getBoundingClientRect().top - applied -
+        time.getBoundingClientRect().top + 5
+      const value = `0px ${-Math.round(offset)}px`
+      if (box.style.translate !== value) box.style.translate = value
+      /* Close the gap it leaves at the right end of the action row. */
+      for (let el = box.previousElementSibling; el; ) {
+        if (el.style.translate !== '36px') el.style.translate = '36px'
+        el = el.previousElementSibling
       }
     }
   }
