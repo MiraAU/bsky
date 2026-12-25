@@ -402,22 +402,30 @@
   }
 
   /*
-   * Keeps both sidebars full size for as long as they fit: first the column
-   * slides left into spare space, then the right sidebar narrows.
+   * Uses up the spare space before anything collapses, in this order as the
+   * window narrows: the column slides off center, the right sidebar narrows,
+   * then the left menu tightens. Sizes match breakpoints.js.
    */
   function fitColumns() {
     const nav = document.querySelector('[data-bb="leftnav"]')
     const side = document.querySelector('[data-bb="sidebar"]')
+    /* Space beside the column when it is centered. */
+    const margin = (html.clientWidth - 601) / 2
+    let rail = 267
     let shift = 0
     let width = 380
-    if (nav && side) {
-      const margin = html.clientWidth / 2 - 301
-      const rail = nav.offsetWidth
-      shift = Math.max(0, Math.min(width - margin, margin - rail))
+    if (nav) {
+      const labelled = nav.querySelector('[data-bb="compose"] > div[dir]')
+      if (!labelled) rail = nav.offsetWidth
+      else if (side) rail = Math.max(232, Math.min(267, margin * 2 - 240))
+      /* Negative moves the column right, to make room for the left menu. */
+      shift = margin - rail
+      shift = Math.min(shift, side ? Math.max(0, width - margin) : 0)
       width = Math.min(width, margin + shift)
     }
     const values = {
       '--bb-shift': `${Math.round(shift)}px`,
+      '--bb-rail': `${Math.floor(rail)}px`,
       '--bb-side': `${Math.floor(width)}px`,
     }
     for (const [name, value] of Object.entries(values)) {

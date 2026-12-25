@@ -5,12 +5,13 @@
  */
 ;(() => {
   /*
-   * Widths include a scrollbar. 1195px is the narrowest that fits the full left
-   * menu, the column and a 280px sidebar; 1016px fits the icon-only menu instead.
+   * Widths include a scrollbar (17px). 1090px is the narrowest that fits the
+   * labelled left menu at its tightest (232px), the column (601px) and the right
+   * sidebar at its tightest (240px). 938px fits the icon-only menu instead.
    */
   const QUERIES = {
-    '(max-width: 1300px)': '(max-width: 1195px)',
-    '(min-width: 1100px)': '(min-width: 1016px)',
+    '(max-width: 1300px)': '(max-width: 1089px)',
+    '(min-width: 1100px)': '(min-width: 938px)',
     /* Bluesky's own fixed column offset, replaced by content.js. */
     '(min-width: 1100px) and (max-width: 1300px)': 'not all',
   }

@@ -53,7 +53,7 @@ html.theme--dim {
 
 /* At narrower widths Bluesky shows its icon-only rail, which keeps its size. */
 [data-bb='leftnav']:has([data-bb='compose'] > div[dir]) {
-  width: 267px !important;
+  width: var(--bb-rail, 267px) !important;
   padding-left: 0 !important;
   padding-right: 8px !important;
 }
@@ -86,7 +86,7 @@ html.theme--dim {
   box-sizing: border-box;
   height: 50px;
   gap: 20px !important;
-  padding: 12px 24px 12px 12px !important;
+  padding: 12px !important;
 }
 
 [data-bb='leftnav'] > a[href] > div:last-child > div[dir] {
@@ -149,7 +149,7 @@ html.theme--dim {
 }
 
 [data-bb='compose']:has(> div[dir]) {
-  width: 233px !important;
+  width: min(233px, 100%) !important;
 }
 
 [data-bb='compose']:has(> div[dir]) > :not(div[dir]) {
@@ -357,7 +357,8 @@ html.theme--dim {
 /* Content in the page's flow follows the column when it slides left. */
 #root {
   box-sizing: border-box;
-  padding-right: calc(var(--bb-shift, 0px) * 2);
+  padding-right: max(0px, calc(var(--bb-shift, 0px) * 2));
+  padding-left: max(0px, calc(var(--bb-shift, 0px) * -2));
 }
 
 /* The feed list is already in the tabs. */
@@ -445,7 +446,7 @@ html[lang='ja'] [data-bb='card'] > div:last-child a::before {
  * Bluesky puts "scroll to top" left of the column, on top of the account
  * switcher. Keep it inside the column instead.
  */
-@media (min-width: 1016px) {
+@media (min-width: 938px) {
   [data-testid='loadLatestBtn'] {
     left: calc(50vw - 282px - var(--bb-shift, 0px)) !important;
   }
