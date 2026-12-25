@@ -90,9 +90,8 @@ html.theme--dim {
 }
 
 [data-bb='leftnav'] > a[href] > div:last-child > div[dir] {
-  font-size: 15px !important;
-  line-height: 18px !important;
-  font-weight: 400 !important;
+  font-size: 20px !important;
+  line-height: 24px !important;
 }
 
 [data-bb='leftnav']
@@ -110,7 +109,8 @@ html.theme--dim {
   border: 0;
   background: none;
   color: var(--bb-text);
-  font-size: 15px;
+  font-size: 20px;
+  line-height: 24px;
   cursor: pointer;
 }
 
