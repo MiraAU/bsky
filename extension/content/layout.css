@@ -446,7 +446,7 @@ html[lang='ja'] [data-bb='card'] > div:last-child a::before {
  * Bluesky puts "scroll to top" left of the column, on top of the account
  * switcher. Keep it inside the column instead.
  */
-@media (min-width: 938px) {
+@media (min-width: 850px) {
   [data-testid='loadLatestBtn'] {
     left: calc(50vw - 282px - var(--bb-shift, 0px)) !important;
   }

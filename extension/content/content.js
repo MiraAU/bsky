@@ -417,7 +417,10 @@
     if (nav) {
       const labelled = nav.querySelector('[data-bb="compose"] > div[dir]')
       if (!labelled) rail = nav.offsetWidth
-      else if (side) rail = Math.max(232, Math.min(267, margin * 2 - 240))
+      else {
+        const spare = margin * 2 - (side ? 240 : 0)
+        rail = Math.max(232, Math.min(267, spare))
+      }
       /* Negative moves the column right, to make room for the left menu. */
       shift = margin - rail
       shift = Math.min(shift, side ? Math.max(0, width - margin) : 0)
