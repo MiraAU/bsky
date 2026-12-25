@@ -6,7 +6,7 @@
 2. Click "Load unpacked" and pick this folder.
 3. Reload bsky.app.
 
-## Install (Firefox 121+)
+## Install (Firefox 128+)
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click "Load Temporary Add-on" and pick `manifest.json`.

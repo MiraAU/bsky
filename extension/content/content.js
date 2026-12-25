@@ -99,11 +99,14 @@
 
   /* React Native Web inserts CSS rules at runtime, which mutates no node. */
   const seenRules = new WeakSet()
+  /* Selectors that place something at the middle of the window. */
+  const centered = new Set()
   function recolorRules(rules) {
     for (const rule of rules) {
       if (rule.cssRules?.length) recolorRules(rule.cssRules)
       if (!rule.style || seenRules.has(rule)) continue
       seenRules.add(rule)
+      if (rule.style.left === '50%') centered.add(rule.selectorText)
       recolorDeclarations(rule.style)
     }
   }
@@ -398,6 +401,43 @@
     }
   }
 
+  /*
+   * Keeps both sidebars full size for as long as they fit: first the column
+   * slides left into spare space, then the right sidebar narrows.
+   */
+  function fitColumns() {
+    const nav = document.querySelector('[data-bb="leftnav"]')
+    const side = document.querySelector('[data-bb="sidebar"]')
+    let shift = 0
+    let width = 380
+    if (nav && side) {
+      const margin = html.clientWidth / 2 - 301
+      const rail = nav.offsetWidth
+      shift = Math.max(0, Math.min(width - margin, margin - rail))
+      width = Math.min(width, margin + shift)
+    }
+    const values = {
+      '--bb-shift': `${Math.round(shift)}px`,
+      '--bb-side': `${Math.floor(width)}px`,
+    }
+    for (const [name, value] of Object.entries(values)) {
+      if (html.style.getPropertyValue(name) !== value) {
+        html.style.setProperty(name, value)
+      }
+    }
+    /* Fixed elements ignore the page's padding, so move each one. */
+    /* An inline `left: 50%` can be serialized inside `inset`, so read it. */
+    const rules = [...centered].join(',')
+    for (const el of document.querySelectorAll(
+      ['[style*="50%"]', ...centered].join(','),
+    )) {
+      if (el.style.left !== '50%' && !(rules && el.matches(rules))) continue
+      if (getComputedStyle(el).position !== 'fixed') continue
+      const value = shift ? `${-Math.round(shift)}px` : ''
+      if (el.style.translate !== value) el.style.translate = value
+    }
+  }
+
   /* ---------- "More" menu ---------- */
 
   /* Links that stay in the DOM, hidden by CSS, and are offered under More. */
@@ -503,6 +543,7 @@
       queued = false
       recolorSheets()
       tagLayout()
+      fitColumns()
       updateHead()
     })
   }
@@ -539,4 +580,5 @@
 
   visit(html)
   schedule()
+  addEventListener('resize', schedule)
 })()

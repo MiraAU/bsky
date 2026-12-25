@@ -1,10 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Blue Bird – classic look for Bluesky",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Makes Bluesky look and read like classic Twitter: colors, icons, layout and wording.",
   "icons": {"48": "icons/48.png", "128": "icons/128.png"},
   "content_scripts": [
+    {
+      "matches": ["https://bsky.app/*"],
+      "js": ["content/breakpoints.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
       "matches": ["https://bsky.app/*"],
       "js": ["content/data.js", "content/content.js"],
@@ -15,7 +21,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "blue-bird@bsky.local",
-      "strict_min_version": "121.0",
+      "strict_min_version": "128.0",
       "data_collection_permissions": {"required": ["none"]}
     }
   }

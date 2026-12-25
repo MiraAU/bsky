@@ -350,10 +350,14 @@ html.theme--dim {
   gap: 16px !important;
 }
 
-@media (min-width: 1380px) {
-  [data-bb='sidebar'] {
-    width: 380px !important;
-  }
+[data-bb='sidebar'] {
+  width: var(--bb-side, 380px) !important;
+}
+
+/* Content in the page's flow follows the column when it slides left. */
+#root {
+  box-sizing: border-box;
+  padding-right: calc(var(--bb-shift, 0px) * 2);
 }
 
 /* The feed list is already in the tabs. */
@@ -441,9 +445,9 @@ html[lang='ja'] [data-bb='card'] > div:last-child a::before {
  * Bluesky puts "scroll to top" left of the column, on top of the account
  * switcher. Keep it inside the column instead.
  */
-@media (min-width: 1300px) {
+@media (min-width: 1016px) {
   [data-testid='loadLatestBtn'] {
-    left: calc(50vw - 282px) !important;
+    left: calc(50vw - 282px - var(--bb-shift, 0px)) !important;
   }
 }
 
