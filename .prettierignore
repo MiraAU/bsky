@@ -26,3 +26,4 @@ bskyweb/static
 coverage
 web-build
 dist
+extension/generated

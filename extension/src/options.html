@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Songbird Skin settings</title>
+<style>
+  body {font: 15px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem}
+  label {display: block; margin: 1rem 0}
+  button {margin-right: .5rem}
+</style>
+<h1>Songbird Skin</h1>
+<form>
+  <label>Accent colour <input type="color" name="accent" /></label>
+  <label>Name shown in the tab title <input name="siteName" required /></label>
+  <label><input type="checkbox" name="words" /> Say “Tweet” and “Retweet” (English interface only)</label>
+  <fieldset>
+    <legend>Your own icons (optional)</legend>
+    <p>Pick SVG files made of &lt;path&gt; elements, filled, with a viewBox. Name each file after the icon it replaces: <span id="names"></span>.</p>
+    <input type="file" id="files" accept=".svg" multiple />
+    <p id="loaded"></p>
+    <button type="button" id="clear">Remove custom icons</button>
+  </fieldset>
+  <p><button>Save</button> <span role="status"></span></p>
+</form>
+<script src="icons.js"></script>
+<script src="options.js"></script>

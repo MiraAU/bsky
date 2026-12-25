@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Songbird Skin for Bluesky",
+  "version": "1.0.0",
+  "description": "A classic short-message look for Bluesky: layout, colours, icons and Tweet wording.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://bsky.app/*"],
+      "js": ["generated/data.js", "src/icons.js", "src/content.js"],
+      "css": ["src/layout.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "options_ui": {"page": "src/options.html", "open_in_tab": true},
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "songbird-skin@example.invalid",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {"required": ["none"]}
+    }
+  }
+}
